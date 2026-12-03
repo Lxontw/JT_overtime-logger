@@ -3,7 +3,12 @@
 <html lang="zh-TW" data-theme="poryphone">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="加班登記">
+    <meta name="theme-color" content="#042c31">
     <title>無盡火域：神魄登記</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -495,11 +500,88 @@
             }
         }
 
+        .sync-guide {
+            background: var(--surface-soft);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 0.82rem;
+            line-height: 1.65;
+            color: var(--text-muted);
+        }
+
+        .sync-guide strong {
+            color: var(--text);
+        }
+
+        .sync-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .btn-soft {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--input-border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-soft:hover {
+            border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+        }
+
+        .btn-soft:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sync-primary {
+            grid-column: 1 / -1;
+            background: color-mix(in srgb, var(--accent) 18%, var(--surface-soft));
+            border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+            color: var(--text);
+            padding: 15px 16px;
+        }
+
+        .restore-box {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            display: grid;
+            gap: 10px;
+        }
+
+        .restore-box textarea {
+            width: 100%;
+            min-height: 78px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            background: var(--surface-strong);
+            color: var(--text);
+            font-size: 0.82rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            resize: vertical;
+        }
+
         @media (max-width: 768px) {
-            body { padding: 18px; }
+            body { padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
             .hero-panel, .content-panel, .settings-panel { padding: 18px; }
             .panel-block { padding: 16px; }
-            .info-grid, .mode-grid { grid-template-columns: 1fr; }
+            .info-grid, .mode-grid, .sync-btn-grid { grid-template-columns: 1fr; }
             .submit-wrap { bottom: 8px; }
         }
     </style>
@@ -696,6 +778,53 @@
                             </div>
                         </section>
                         <section class="panel-block">
+                            <div class="section-head">
+                                <span class="section-tag">iOS 防遺失・專屬設定網址</span>
+                            </div>
+                            <div class="grid gap-3">
+                                <div class="sync-guide">
+                                    iOS Safari 超過 7 天未開啟網頁時會自動清除瀏覽器暫存。只要用電腦或手機設定好一次，點擊下方<strong>「複製專屬設定網址」</strong>並透過 Safari <strong>加入主畫面</strong>或存成書籤，日後即使暫存被清空，開啟捷徑也會自動還原全部設定。
+                                </div>
+                                <div class="sync-btn-grid">
+                                    <button type="button" onclick="copyPersonalConfigUrl()" class="btn-soft btn-sync-primary">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                        </svg>
+                                        <span>複製專屬設定網址（推薦）</span>
+                                    </button>
+                                    <button type="button" onclick="copyPersonalConfigCode()" class="btn-soft">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                        </svg>
+                                        <span>複製設定碼</span>
+                                    </button>
+                                    <button type="button" onclick="toggleRestoreBox()" class="btn-soft">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="7 10 12 15 17 10"/>
+                                            <line x1="12" y1="15" x2="12" y2="3"/>
+                                        </svg>
+                                        <span>貼上還原設定</span>
+                                    </button>
+                                </div>
+                                <div id="restore-config-box" class="restore-box hidden">
+                                    <label for="cfg-import-input" class="text-xs font-bold opacity-80">貼上專屬設定網址或設定碼</label>
+                                    <textarea id="cfg-import-input" placeholder="貼上 https://.../#cfg=... 或純設定碼"></textarea>
+                                    <div class="sync-btn-grid">
+                                        <button type="button" onclick="applyPastedConfig()" class="btn-soft btn-sync-primary">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                                <polyline points="22 4 12 14.01 9 11.01"/>
+                                            </svg>
+                                            <span>立即套用並儲存</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="panel-block">
                             <div class="grid gap-3">
                                 <button onclick="saveSettings()" class="btn-action py-5 font-black">儲存設定並返回</button>
                                 <button onclick="batchFormatCurrentMonthReasons()" class="btn-action py-5 font-black" style="background:#0284c7; box-shadow: 0 14px 28px rgba(2, 132, 199, 0.35);">✨ 批次修復本月事由排版 (08/01-08/14)</button>
@@ -773,7 +902,7 @@
         const CONFIG = {
             GAS_URL: 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec',
             DEFAULT_REASONS: "交接輪值,百貨類處理,教科書處理,數位印刷,臨時急件",
-            VERSION: 'V2.7.5 [原生內嵌預覽防跳窗修復]',
+            VERSION: 'V2.7.7 [iOS專屬連結自動還原]',
             FONT_STEPS: [14, 18, 22],
             DEFAULT_OFF_TIMES: {
                 morning: '17:00',
@@ -784,7 +913,12 @@
 
         const isGasEnv = typeof google !== 'undefined' && google.script && google.script.run;
 
-        let savedTimes = JSON.parse(localStorage.getItem('normal_off_times'));
+        let savedTimes = null;
+        try {
+            savedTimes = JSON.parse(localStorage.getItem('normal_off_times'));
+        } catch (e) {
+            savedTimes = null;
+        }
         if (savedTimes && savedTimes.evening === '00:00' && savedTimes.special === '17:00') {
             savedTimes = null; // 強制更新為新預設值
         }
@@ -798,8 +932,202 @@
             sheetUrl: localStorage.getItem('sheet_url') || '',
             customReasons: localStorage.getItem('custom_reasons') || CONFIG.DEFAULT_REASONS,
             name: localStorage.getItem('user_name') || '',
-            normalOffTimes: savedTimes || CONFIG.DEFAULT_OFF_TIMES
+            normalOffTimes: savedTimes || { ...CONFIG.DEFAULT_OFF_TIMES }
         };
+
+        let urlRestoreNotice = false;
+
+        // ===== iOS 防遺失：專屬設定網址編解碼與自動還原 =====
+        function encodeConfigPayload(cfg) {
+            const compact = {};
+            if (cfg.name) compact.n = cfg.name;
+            if (cfg.apiUrl && !cfg.apiUrl.includes('YOUR_SCRIPT_ID')) compact.u = cfg.apiUrl;
+            if (cfg.sheetUrl) compact.s = cfg.sheetUrl;
+            if (cfg.customReasons) compact.r = cfg.customReasons;
+            if (cfg.hourlyRate) compact.h = String(cfg.hourlyRate);
+            if (cfg.normalOffTimes) compact.t = cfg.normalOffTimes;
+            if (cfg.theme) compact.th = cfg.theme;
+            if (cfg.fontSize) compact.f = Number(cfg.fontSize);
+
+            const jsonStr = JSON.stringify(compact);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function extractConfigToken(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return '';
+            const trimmed = rawInput.trim();
+            const match = trimmed.match(/(?:[#?&]|^)cfg=([A-Za-z0-9\-_]+)/);
+            if (match && match[1]) return match[1];
+            if (/^[A-Za-z0-9\-_]{16,}$/.test(trimmed)) return trimmed;
+            return '';
+        }
+
+        function decodeConfigPayload(rawInput) {
+            const token = extractConfigToken(rawInput);
+            if (!token) return null;
+            try {
+                let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                const raw = JSON.parse(jsonStr);
+                if (!raw || typeof raw !== 'object') return null;
+
+                const normalized = {
+                    name: raw.n ?? raw.name,
+                    apiUrl: raw.u ?? raw.apiUrl,
+                    sheetUrl: raw.s ?? raw.sheetUrl,
+                    customReasons: raw.r ?? raw.customReasons,
+                    hourlyRate: raw.h ?? raw.hourlyRate,
+                    normalOffTimes: raw.t ?? raw.normalOffTimes,
+                    theme: raw.th ?? raw.theme,
+                    fontSize: raw.f ?? raw.fontSize
+                };
+                const hasAnyField = Object.values(normalized).some(v => v !== undefined && v !== null && v !== '');
+                return hasAnyField ? { token, data: normalized } : null;
+            } catch (e) {
+                console.warn('設定碼解析失敗', e);
+                return null;
+            }
+        }
+
+        function getCurrentSettingsObject(fromForm = false) {
+            if (fromForm && document.getElementById('cfg-name')) {
+                return {
+                    name: document.getElementById('cfg-name').value.trim(),
+                    apiUrl: document.getElementById('cfg-url').value.trim(),
+                    sheetUrl: document.getElementById('cfg-sheet-url').value.trim(),
+                    customReasons: document.getElementById('cfg-reasons').value.trim() || CONFIG.DEFAULT_REASONS,
+                    hourlyRate: document.getElementById('cfg-hourly-rate').value.trim() || '200',
+                    normalOffTimes: {
+                        morning: document.getElementById('cfg-time-morning').value || CONFIG.DEFAULT_OFF_TIMES.morning,
+                        evening: document.getElementById('cfg-time-evening').value || CONFIG.DEFAULT_OFF_TIMES.evening,
+                        special: document.getElementById('cfg-time-special').value || CONFIG.DEFAULT_OFF_TIMES.special
+                    },
+                    theme: state.theme,
+                    fontSize: state.fontSize
+                };
+            }
+            return {
+                name: state.name,
+                apiUrl: state.apiUrl,
+                sheetUrl: state.sheetUrl,
+                customReasons: state.customReasons,
+                hourlyRate: localStorage.getItem('hourly_rate') || '200',
+                normalOffTimes: state.normalOffTimes,
+                theme: state.theme,
+                fontSize: state.fontSize
+            };
+        }
+
+        function applyConfigObject(cfg, sourceToken = null) {
+            if (cfg.name !== undefined) {
+                state.name = String(cfg.name);
+                localStorage.setItem('user_name', state.name);
+            }
+            if (cfg.apiUrl !== undefined) {
+                state.apiUrl = String(cfg.apiUrl);
+                localStorage.setItem('gas_url', state.apiUrl);
+            }
+            if (cfg.sheetUrl !== undefined) {
+                state.sheetUrl = String(cfg.sheetUrl);
+                localStorage.setItem('sheet_url', state.sheetUrl);
+            }
+            if (cfg.customReasons !== undefined) {
+                state.customReasons = String(cfg.customReasons);
+                localStorage.setItem('custom_reasons', state.customReasons);
+            }
+            if (cfg.hourlyRate !== undefined) {
+                localStorage.setItem('hourly_rate', String(cfg.hourlyRate));
+            }
+            if (cfg.normalOffTimes && typeof cfg.normalOffTimes === 'object') {
+                state.normalOffTimes = {
+                    morning: cfg.normalOffTimes.morning || CONFIG.DEFAULT_OFF_TIMES.morning,
+                    evening: cfg.normalOffTimes.evening || CONFIG.DEFAULT_OFF_TIMES.evening,
+                    special: cfg.normalOffTimes.special || CONFIG.DEFAULT_OFF_TIMES.special
+                };
+                localStorage.setItem('normal_off_times', JSON.stringify(state.normalOffTimes));
+            }
+            if (cfg.theme && ['poryphone', 'light', 'dark'].includes(cfg.theme)) {
+                state.theme = cfg.theme;
+                localStorage.setItem('theme', state.theme);
+            }
+            if (cfg.fontSize && CONFIG.FONT_STEPS.includes(Number(cfg.fontSize))) {
+                state.fontSize = Number(cfg.fontSize);
+                localStorage.setItem('base_font_size', String(state.fontSize));
+            }
+            if (sourceToken) {
+                localStorage.setItem('last_applied_cfg', sourceToken);
+            }
+        }
+
+        function hydrateSettingsFromUrl() {
+            const urlToken = extractConfigToken(window.location.hash) || extractConfigToken(window.location.search);
+            if (!urlToken) return false;
+            const decoded = decodeConfigPayload(urlToken);
+            if (!decoded) return false;
+
+            const hasLocalCoreConfig = Boolean(localStorage.getItem('gas_url') || localStorage.getItem('user_name') || localStorage.getItem('sheet_url'));
+            const lastApplied = localStorage.getItem('last_applied_cfg');
+
+            // 本機剛被 iOS 清空，或網址帶入了全新的專屬設定碼 -> 自動還原
+            if (!hasLocalCoreConfig || lastApplied !== urlToken) {
+                applyConfigObject(decoded.data, urlToken);
+                urlRestoreNotice = true;
+                return true;
+            }
+            return false;
+        }
+
+        function buildPersonalConfigUrl(fromForm = false) {
+            const token = encodeConfigPayload(getCurrentSettingsObject(fromForm));
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            return { token, url: `${baseUrl}#cfg=${token}` };
+        }
+
+        function syncUrlHashWithSettings() {
+            try {
+                if (!window.location.hash.includes('cfg=')) return;
+                const { token } = buildPersonalConfigUrl(false);
+                if (token && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#cfg=' + token);
+                    localStorage.setItem('last_applied_cfg', token);
+                }
+            } catch (e) {
+                console.warn('無法同步網址設定參數', e);
+            }
+        }
+
+        function showSubtleBanner(text) {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;padding:10px 18px;border-radius:999px;background:rgba(15,23,42,0.92);color:#f8fafc;border:1px solid rgba(92,225,230,0.45);font-size:0.84rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.35);backdrop-filter:blur(12px);opacity:0;transition:opacity 0.25s ease;pointer-events:none;white-space:nowrap;';
+            banner.innerText = text;
+            document.body.appendChild(banner);
+            requestAnimationFrame(() => { banner.style.opacity = '1'; });
+            setTimeout(() => {
+                banner.style.opacity = '0';
+                setTimeout(() => banner.remove(), 300);
+            }, 3400);
+        }
+
+        async function requestPersistentStorage() {
+            try {
+                if (navigator.storage && navigator.storage.persist) {
+                    await navigator.storage.persist();
+                }
+            } catch (e) {}
+        }
+
+        hydrateSettingsFromUrl();
 
         // 取得本地日期 (YYYY-MM-DD)
         function getLocalDateString(d = new Date()) {
@@ -1119,18 +1447,20 @@
             }
         }
 
-        window.onload = () => {
-            initBackground(); applyTheme(state.theme); applyFontSize(state.fontSize); 
+        function syncSettingsFormFromState() {
             document.getElementById('cfg-name').value = state.name;
             document.getElementById('cfg-url').value = state.apiUrl;
             document.getElementById('cfg-sheet-url').value = state.sheetUrl;
             document.getElementById('cfg-reasons').value = state.customReasons;
-            
             loadSettings();
-            
             document.getElementById('cfg-time-morning').value = state.normalOffTimes.morning;
             document.getElementById('cfg-time-evening').value = state.normalOffTimes.evening;
             document.getElementById('cfg-time-special').value = state.normalOffTimes.special;
+        }
+
+        window.onload = () => {
+            initBackground(); applyTheme(state.theme); applyFontSize(state.fontSize); 
+            syncSettingsFormFromState();
 
             document.getElementById('version-label').innerText = '版本 ' + CONFIG.VERSION + (isGasEnv ? ' [GAS]' : ' [WEB]');
             
@@ -1140,6 +1470,11 @@
             
             refreshQuickReasons();
             fetchMonthlyStats();
+            requestPersistentStorage();
+
+            if (urlRestoreNotice) {
+                showSubtleBanner('已從專屬設定網址自動還原個人設定');
+            }
         };
 
         function autoDetectMode() {
@@ -1187,7 +1522,7 @@
             }
         }
 
-        function setTheme(t) { state.theme = t; localStorage.setItem('theme', t); applyTheme(t); }
+        function setTheme(t) { state.theme = t; localStorage.setItem('theme', t); applyTheme(t); syncUrlHashWithSettings(); }
         function applyTheme(t) {
             document.documentElement.setAttribute('data-theme', t);
             document.querySelectorAll('.skin-dot').forEach(btn => btn.classList.remove('active'));
@@ -1201,7 +1536,7 @@
         function toggleFontSize() {
             const idx = CONFIG.FONT_STEPS.indexOf(state.fontSize);
             state.fontSize = CONFIG.FONT_STEPS[(idx + 1) % CONFIG.FONT_STEPS.length];
-            localStorage.setItem('base_font_size', state.fontSize); applyFontSize(state.fontSize);
+            localStorage.setItem('base_font_size', state.fontSize); applyFontSize(state.fontSize); syncUrlHashWithSettings();
         }
         function applyFontSize(size) { document.documentElement.style.setProperty('--base-font-size', size + 'px'); }
 
@@ -1485,7 +1820,7 @@
             container.classList.remove('hidden');
         }
 
-        function saveSettings() {
+        function saveSettings(silent = false) {
             state.name = document.getElementById('cfg-name').value.trim();
             state.apiUrl = document.getElementById('cfg-url').value.trim();
             state.sheetUrl = document.getElementById('cfg-sheet-url').value.trim();
@@ -1506,10 +1841,117 @@
             localStorage.setItem('custom_reasons', state.customReasons);
             localStorage.setItem('normal_off_times', JSON.stringify(state.normalOffTimes));
 
+            syncUrlHashWithSettings();
             refreshQuickReasons();
-            showResultModal('success', '設定已儲存', '您的個人偏好與連結配置已成功更新。');
-            showTab('home');
             fetchMonthlyStats();
+            if (!silent) {
+                showResultModal('success', '設定已儲存', '您的個人偏好與連結配置已成功更新。');
+                showTab('home');
+            }
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (e) {}
+            }
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, text.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function showManualCopyModal(title, desc, value) {
+            const safeVal = value.replace(/"/g, '&quot;');
+            showCustomModal(`
+                <div class="result-icon-circle icon-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <div class="result-title">${title}</div>
+                <div class="result-desc" style="margin-bottom:14px;">${desc}</div>
+                <input type="text" readonly value="${safeVal}" onclick="this.select()" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:0.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:18px;">
+                <button class="result-btn" onclick="closeResultModal()">關閉</button>
+            `);
+        }
+
+        async function copyPersonalConfigUrl() {
+            saveSettings(true);
+            const { token, url } = buildPersonalConfigUrl(true);
+            try {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#cfg=' + token);
+                    localStorage.setItem('last_applied_cfg', token);
+                }
+            } catch (e) {}
+
+            const copied = await copyTextToClipboard(url);
+            if (copied) {
+                showResultModal(
+                    'success',
+                    '已複製專屬設定網址',
+                    '請在手機 Safari 開啟此網址，點下方「分享 → 加入主畫面」或存成書籤。之後即使超過 7 天未開，設定也會自動還原！'
+                );
+            } else {
+                showManualCopyModal(
+                    '專屬設定網址已產生',
+                    '請全選複製下方網址，於手機 Safari 開啟並「加入主畫面」：',
+                    url
+                );
+            }
+        }
+
+        async function copyPersonalConfigCode() {
+            saveSettings(true);
+            const { token } = buildPersonalConfigUrl(true);
+            const copied = await copyTextToClipboard(token);
+            if (copied) {
+                showResultModal('success', '已複製設定碼', '可在其他裝置的「貼上還原設定」直接貼上，一鍵套用全部設定。');
+            } else {
+                showManualCopyModal('設定碼已產生', '請全選複製下方設定碼：', token);
+            }
+        }
+
+        function toggleRestoreBox() {
+            const box = document.getElementById('restore-config-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('cfg-import-input').focus();
+            }
+        }
+
+        function applyPastedConfig() {
+            const raw = document.getElementById('cfg-import-input').value;
+            const decoded = decodeConfigPayload(raw);
+            if (!decoded) {
+                return showResultModal('error', '設定碼格式無效', '請確認貼上的是完整的專屬設定網址（含 #cfg=...）或正確的設定碼。');
+            }
+            applyConfigObject(decoded.data, decoded.token);
+            syncSettingsFormFromState();
+            applyTheme(state.theme);
+            applyFontSize(state.fontSize);
+            refreshQuickReasons();
+            fetchMonthlyStats();
+            try {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#cfg=' + decoded.token);
+                }
+            } catch (e) {}
+            document.getElementById('cfg-import-input').value = '';
+            document.getElementById('restore-config-box').classList.add('hidden');
+            showResultModal('success', '設定已還原', '已成功套用您的個人設定與連結配置。');
         }
 
         async function handleOCR(input) {
