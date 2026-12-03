@@ -603,7 +603,10 @@
             <header class="hero-panel">
                 <div class="hero-grid">
                     <div class="hero-copy">
-                        <span class="hero-badge">Overtime Console</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="hero-badge">Overtime Console</span>
+                            <span id="home-version-badge" class="hero-badge" style="opacity:0.9;">V2.7.7</span>
+                        </div>
                         <h1 id="page-title" class="brand-title">無盡火域：神魄登記</h1>
                         <p class="hero-note">保留原有登記流程、試算表串接與 OCR 入口，重新整理為更清楚的卡片式操作介面，讓日期、模式與發送流程更容易掃視。</p>
                     </div>
@@ -731,6 +734,7 @@
                                 確認發送雲端
                             </button>
                         </div>
+                        <div id="home-version-label" class="text-center opacity-50 text-xs mt-1">版本載入中...</div>
                     </div>
                 </div>
 
@@ -1462,7 +1466,14 @@
             initBackground(); applyTheme(state.theme); applyFontSize(state.fontSize); 
             syncSettingsFormFromState();
 
-            document.getElementById('version-label').innerText = '版本 ' + CONFIG.VERSION + (isGasEnv ? ' [GAS]' : ' [WEB]');
+            const fullVersionText = '版本 ' + CONFIG.VERSION + (isGasEnv ? ' [GAS]' : ' [WEB]');
+            const shortVersionMatch = CONFIG.VERSION.match(/V[\d.]+/i);
+            const shortVersion = shortVersionMatch ? shortVersionMatch[0] : CONFIG.VERSION;
+            document.getElementById('version-label').innerText = fullVersionText;
+            const homeVersionLabel = document.getElementById('home-version-label');
+            if (homeVersionLabel) homeVersionLabel.innerText = fullVersionText;
+            const homeVersionBadge = document.getElementById('home-version-badge');
+            if (homeVersionBadge) homeVersionBadge.innerText = shortVersion;
             
             // 自動辨識時段並更新時間與日期
             const autoMode = autoDetectMode();
